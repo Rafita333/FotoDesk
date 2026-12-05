@@ -27,7 +27,7 @@ public class fotoDesk {
     }
 
    static boolean nombreValido(String n) {
-    if (n.isEmpty() || n.length() > 50) return false;
+    if (n.isEmpty() || n.length() > 50 || n.length() < 3) return false;
 
     for (char c : n.toCharArray())
         if (!Character.isLetter(c) && c != ' ') return false;
@@ -39,7 +39,7 @@ static String Pedirnombre() {
     do {
         System.out.print("Escriba su nombre: ");
         nombre = sc.nextLine().trim();
-        if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50");
+        if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50, min 3, no vacio.");
     } while (!nombreValido(nombre));
     return nombre;
 }
@@ -63,6 +63,7 @@ static String Pedirnombre() {
         System.out.println("2. Boda");
         System.out.println("3. Fotografia empresarial para negocios");
         System.out.println("4. Fotografia de productos");
+        System.out.println("5. Volver al menu");
         System.out.println("Ingrese una de las opciones: ");
     }
 
@@ -123,20 +124,30 @@ static String Pedirnombre() {
         System.out.println("Total: $" + Total);
         System.out.println("=====================================");
     }
-
+    static int validarOpcion(String opc) {
+    if (opc.matches("[1-5]")) {
+        return Integer.parseInt(opc);   // válida → devuelve 1..5
+    }
+    System.out.println("Lo que ingresó no es válido: escoja una de las opciones (1-5), no se aceptan letras.");
+    return -1;                          // inválida → centinela
+    }
+        
+    
     public static void main(String[] args) {
-        int opcion = 0, opcion2 = 0, opcion3 = 0, opcion4 = 0;
+        int opcion, opcion2 = 0, opcion3 = 0, opcion4 = 0;
         String Nombre = "", Telefono = "", paquete = "", Dia = "", Mes = "", year = "",
                Horario = "", Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
 
         do {
             //Menu principal(Juan)
-            mostrarMenu();
-
-            opcion = sc.nextInt();
-            sc.nextLine();
-
+            do {
+                mostrarMenu();
+                String entrada = sc.nextLine();
+                opcion = validarOpcion(entrada);
+            } while (opcion == -1);
+                
+            
 
             switch (opcion) {
                 case 1:
@@ -150,11 +161,12 @@ static String Pedirnombre() {
 
                 case 2:
                     do {
-                        //Mostrar paquetes(Rafael)
-                        mostrarPaquetes();
-
-                        opcion2 = sc.nextInt();
-                        sc.nextLine();
+                        //Mostrar paquetes(Rafael
+                        do {
+                            mostrarPaquetes();
+                            String entrada = sc.nextLine();
+                            opcion2 = validarOpcion(entrada);
+                        } while (opcion == -1);
 
                         switch (opcion2) {
                             case 1:
@@ -173,10 +185,14 @@ static String Pedirnombre() {
                                 paquete = "Fotografia de productos";
                                 precio = 250;
                                 break;
+
+                            case 5:
+                                break;
+
                             default:
                                 System.out.println("Opcion no valida, ingrese un valor valido");
                         }
-                    } while (!(opcion2 > 0 && opcion2 < 5));
+                    } while (!(opcion2 != 5));
 
                     //DIA, MES, YEAR, HORA (Juan)
                     Dia = pedirDia();
