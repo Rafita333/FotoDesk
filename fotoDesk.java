@@ -30,8 +30,15 @@ public class fotoDesk {
     }
 
     static String pedirTelefono() {
-        System.out.print("Ingrese el Numero del cliente: ");
-        return sc.nextLine();
+        String telefono;
+        do {
+            System.out.print("Ingrese el Numero del cliente: ");
+            telefono = sc.nextLine().trim();
+            if (!telefono.matches("\\d{10}")) {
+                System.out.println("El telefono debe tener 10 digitos, solo numeros.");
+            }
+        } while (!telefono.matches("\\d{10}"));
+        return telefono;
     }
 
     static void mostrarPaquetes() {
