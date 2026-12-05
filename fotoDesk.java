@@ -1,6 +1,13 @@
 import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.PrintWriter;
+import java.util.regex.Pattern;
 
 public class fotoDesk {
+
 
     static Scanner sc = new Scanner(System.in);
 
@@ -107,10 +114,20 @@ public class fotoDesk {
             opcion = sc.nextInt();
             sc.nextLine();
 
+
             switch (opcion) {
                 case 1:
                     //Solicitud de nombre y telefono (Rafael)
-                    Nombre = Pedirnombre();
+                    do{
+                        Nombre = Pedirnombre();
+                        if(Nombre.isEmpty()){
+                            System.out.println(" ");
+                            System.out.println("Se necesita un nombre para continuar...");
+                        }
+                        
+
+                    } while(Nombre.isEmpty());
+                
                     Telefono = pedirTelefono();
                     break;
 
