@@ -25,7 +25,7 @@ public class fotoDesk {
         System.out.println("5. Salir");
         System.out.println("Seleccione alguna de las opciones: ");
     }
-    
+
    static boolean nombreValido(String n) {
     if (n.isEmpty() || n.length() > 50) return false;
 
@@ -39,7 +39,7 @@ static String Pedirnombre() {
     do {
         System.out.print("Escriba su nombre: ");
         nombre = sc.nextLine().trim();
-        if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50.");
+        if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50");
     } while (!nombreValido(nombre));
     return nombre;
 }
