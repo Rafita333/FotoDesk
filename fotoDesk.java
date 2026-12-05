@@ -6,6 +6,8 @@ import java.io.FileReader;
 import java.io.PrintWriter;
 import java.util.regex.Pattern;
 
+
+
 public class fotoDesk {
 
 
@@ -23,11 +25,24 @@ public class fotoDesk {
         System.out.println("5. Salir");
         System.out.println("Seleccione alguna de las opciones: ");
     }
+    
+   static boolean nombreValido(String n) {
+    if (n.isEmpty() || n.length() > 50) return false;
 
-    static String Pedirnombre() {
+    for (char c : n.toCharArray())
+        if (!Character.isLetter(c) && c != ' ') return false;
+    return true;
+}
+
+static String Pedirnombre() {
+    String nombre;
+    do {
         System.out.print("Escriba su nombre: ");
-        return sc.nextLine();
-    }
+        nombre = sc.nextLine().trim();
+        if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50.");
+    } while (!nombreValido(nombre));
+    return nombre;
+}
 
     static String pedirTelefono() {
         String telefono;
@@ -40,6 +55,7 @@ public class fotoDesk {
         } while (!telefono.matches("\\d{10}"));
         return telefono;
     }
+
 
     static void mostrarPaquetes() {
         System.out.println("-- Paquetes fotograficos --");
@@ -125,15 +141,9 @@ public class fotoDesk {
             switch (opcion) {
                 case 1:
                     //Solicitud de nombre y telefono (Rafael)
-                    do{
-                        Nombre = Pedirnombre();
-                        if(Nombre.isEmpty()){
-                            System.out.println(" ");
-                            System.out.println("Se necesita un nombre para continuar...");
-                        }
+                    
+                    Nombre = Pedirnombre();
                         
-
-                    } while(Nombre.isEmpty());
                 
                     Telefono = pedirTelefono();
                     break;
