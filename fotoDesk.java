@@ -1,8 +1,20 @@
 import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.PrintWriter;
+import java.util.regex.Pattern;
+
 
 public class fotoDesk {
 
+
     static Scanner sc = new Scanner(System.in);
+    
+    static final String FORMATO_FECHA = "((0[1-9]|[12]\\d|3[01])/(0[13578]|1[02])"
+        + "|(0[1-9]|[12]\\d|30)/(0[469]|11)"
+        + "|(0[1-9]|1\\d|2\\d)/02)/20\\d{2}";
 
     static void mostrarMenu() {
         System.out.println("=====================================");
@@ -17,15 +29,36 @@ public class fotoDesk {
         System.out.println("Seleccione alguna de las opciones: ");
     }
 
+    static boolean nombreValido(String n) {
+        if (n.isEmpty() || n.length() > 50 || n.length() < 3) return false;
+
+        for (char c : n.toCharArray())
+            if (!Character.isLetter(c) && c != ' ') return false;
+        return true;
+    }
+
     static String Pedirnombre() {
-        System.out.print("Escriba su nombre: ");
-        return sc.nextLine();
+        String nombre;
+        do {
+            System.out.print("Escriba su nombre: ");
+            nombre = sc.nextLine().trim();
+            if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50, min 3, no vacio.");
+        } while (!nombreValido(nombre));
+        return nombre;
     }
 
     static String pedirTelefono() {
-        System.out.print("Ingrese el Numero del cliente: ");
-        return sc.nextLine();
+        String telefono;
+        do {
+            System.out.print("Ingrese el Numero del cliente: ");
+            telefono = sc.nextLine().trim();
+            if (!telefono.matches("\\d{10}")) {
+                System.out.println("El telefono debe tener 10 digitos, solo numeros.");
+            }
+        } while (!telefono.matches("\\d{10}"));
+        return telefono;
     }
+
 
     static void mostrarPaquetes() {
         System.out.println("-- Paquetes fotograficos --");
@@ -33,22 +66,32 @@ public class fotoDesk {
         System.out.println("2. Boda");
         System.out.println("3. Fotografia empresarial para negocios");
         System.out.println("4. Fotografia de productos");
+        System.out.println("5. Volver al menu");
         System.out.println("Ingrese una de las opciones: ");
     }
 
-    static String pedirDia() {
-        System.out.print("Ingrese el día del evento: ");
-        return sc.nextLine();
-    }
-
-    static String pedirMes() {
-        System.out.print("Ingrese el mes del evento: ");
-        return sc.nextLine();
-    }
-
-    static String pedirYear() {
-        System.out.print("Ingrese el año del evento: ");
-        return sc.nextLine();
+        static String pedirFecha() {
+        String fecha;
+        boolean valida;
+        do {
+            System.out.print("Ingrese la fecha del evento (dd/mm/aaaa): ");
+            fecha = sc.nextLine().trim();
+            valida = fecha.matches(FORMATO_FECHA);
+    
+            if (!valida) {
+                System.out.println("Fecha inválida. Use el formato dd/mm/aaaa con una fecha que exista.");
+            } else {
+                String[] partes = fecha.split("/");
+                int anio = Integer.parseInt(partes[2]);
+                boolean esBisiesto = (anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0;
+    
+                if (partes[0].equals("29") && partes[1].equals("02") && !esBisiesto) {
+                    System.out.println("El " + anio + " no es bisiesto: febrero tiene 28 días.");
+                    valida = false;
+                }
+            }
+        } while (!valida);
+        return fecha;
     }
 
     static String pedirHora() {
@@ -56,47 +99,85 @@ public class fotoDesk {
         return sc.nextLine();
     }
 
-    static void datosCliente(String Nombre, String Telefono) {
+    static void datosCliente(String Nombre, String Telefono){
         System.out.println("- Datos del cliente -");
         System.out.println("Nombre completo: " + Nombre);
         System.out.println("Numero de contacto: " + Telefono);
         System.out.println(" ");
     }
 
-    static void fechaServicio(String Dia, String Mes, String year, String Hora, String Horario) {
+    static void fechaServicio(String fecha, String Hora, String Horario) {
         System.out.println("- Fecha del servicio -");
-        System.out.println(Dia + "/" + Mes + "/" + year);
+        System.out.println(fecha);
         System.out.println(Hora + " " + Horario);
         System.out.println(" ");
     }
+    static void servicio(String paquete){
+        System.out.println("- Servicios -");
+        System.out.println(paquete);
+        System.out.println(" ");
+    }
+    
+    static void servicioExtra(String Extra){
+        System.out.println("¿Desea agregar servicio extra Fotografia con Dron?");
+        System.out.println(Extra);
+        System.out.println(" ");
+    }
 
+
+    static void precioIVA(double subtotal, double precio, double servicioExtra, double Total){
+        System.out.println("Servicio - $" + precio);
+        System.out.println("Extra - $" + servicioExtra);
+        System.out.println("IVA - 16%");
+        System.out.println(" ");
+        System.out.println("-------------------");
+        System.out.println("Subtotal: $" + subtotal);
+        System.out.println("Total: $" + Total);
+        System.out.println("=====================================");
+    }
+    static int validarOpcion(String opc) {
+    if (opc.matches("[1-5]")) {
+        return Integer.parseInt(opc);   // válida → devuelve 1..5
+    }
+    System.out.println("Lo que ingresó no es válido: escoja una de las opciones (1-5), no se aceptan letras.");
+    return -1;                          // inválida → centinela
+    }
+        
+    
     public static void main(String[] args) {
-        int opcion = 0, opcion2 = 0, opcion3 = 0, opcion4 = 0;
-        String Nombre = "", Telefono = "", paquete = "", Dia = "", Mes = "", year = "",
-                Horario = "", Hora = "", Extra = "";
+        int opcion, opcion2 = 0, opcion3 = 0, opcion4 = 0;
+        String Nombre = "", Telefono = "", paquete = "", fecha = "",
+               Horario = "", Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
 
         do {
-            // Menu principal(Juan)
-            mostrarMenu();
-
-            opcion = sc.nextInt();
-            sc.nextLine();
+            //Menu principal(Juan)
+            do {
+                mostrarMenu();
+                String entrada = sc.nextLine();
+                opcion = validarOpcion(entrada);
+            } while (opcion == -1);
+                
+            
 
             switch (opcion) {
                 case 1:
-                    // Solicitud de nombre y telefono (Rafael)
+                    //Solicitud de nombre y telefono (Rafael)
+                    
                     Nombre = Pedirnombre();
+                        
+                
                     Telefono = pedirTelefono();
                     break;
 
                 case 2:
                     do {
-                        // Mostrar paquetes(Rafael)
-                        mostrarPaquetes();
-
-                        opcion2 = sc.nextInt();
-                        sc.nextLine();
+                        //Mostrar paquetes(Rafael
+                        do {
+                            mostrarPaquetes();
+                            String entrada = sc.nextLine();
+                            opcion2 = validarOpcion(entrada);
+                        } while (opcion2 == -1);
 
                         switch (opcion2) {
                             case 1:
@@ -115,19 +196,21 @@ public class fotoDesk {
                                 paquete = "Fotografia de productos";
                                 precio = 250;
                                 break;
+
+                            case 5:
+                                break;
+
                             default:
                                 System.out.println("Opcion no valida, ingrese un valor valido");
                         }
-                    } while (!(opcion2 > 0 && opcion2 < 5));
+                    } while (opcion2 != 5);
 
-                    // DIA, MES, YEAR, HORA (Juan)
-                    Dia = pedirDia();
-                    Mes = pedirMes();
-                    year = pedirYear();
+                    //FECHA Y HORA (Juan)
+                    fecha = pedirFecha();
                     Hora = pedirHora();
 
                     do {
-                        // Mañana o tarde (Corzo)
+                        //Mañana o tarde (Corzo)
                         System.out.println("Elija si sera en la mañana o en la tarde");
                         System.out.println("1. Mañana");
                         System.out.println("2. Tarde");
@@ -168,36 +251,28 @@ public class fotoDesk {
                     break;
 
                 case 4:
-                    // Calculos(No para funcion)
-                    subtotal = precio + servicioExtra;
+                    //Calculos(No para funcion)
+                    subtotal  = precio + servicioExtra;
                     precioIVA = subtotal * 0.16;
-                    Total = subtotal + precioIVA;
+                    Total     = subtotal + precioIVA;
 
                     System.out.println("=====================================");
                     System.out.println("        REGISTRO DE SERVICIO");
                     System.out.println("=====================================");
-                    // Datos del cliente (Rafael)
-                    datosCliente(Nombre, Telefono);
+                    //Datos del cliente (Rafael)
+                    datosCliente(Nombre,Telefono);
 
-                    // Fecha del servicio (Juan)
-                    fechaServicio(Dia, Mes, year, Hora, Horario);
-                    // Servicios
-                    System.out.println("- Servicios -");
-                    System.out.println(paquete);
-                    System.out.println(" ");
-                    // Servicio extra
-                    System.out.println("¿Desea agregar servicio extra Fotografia con Dron?");
-                    System.out.println(Extra);
-                    System.out.println(" ");
-                    // Precios y iva
-                    System.out.println("Servicio - $" + precio);
-                    System.out.println("Extra - $" + servicioExtra);
-                    System.out.println("IVA - 16%");
-                    System.out.println(" ");
-                    System.out.println("-------------------");
-                    System.out.println("Subtotal: $" + subtotal);
-                    System.out.println("Total: $" + Total);
-                    System.out.println("=====================================");
+                    //Fecha del servicio (Juan)
+                    fechaServicio(fecha, Hora, Horario);
+                    
+                    // Servicios (Isaac Mercado)
+                    servicio(paquete);
+
+                    // Servicio extra(Isaac Mercado)
+                    servicioExtra(Extra);
+
+                    // Precios e IVA(Isaac Mercado)
+                    precioIVA(subtotal, precio, servicioExtra, Total);
                     break;
 
                 default:
