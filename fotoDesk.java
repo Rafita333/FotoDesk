@@ -16,6 +16,8 @@ public class fotoDesk {
         + "|(0[1-9]|[12]\\d|30)/(0[469]|11)"
         + "|(0[1-9]|1\\d|2\\d)/02)/20\\d{2}";
 
+    static final String FORMATO_HORA = "(0?[1-9]||1[0-2]):[0-5]\\d ?(am|pm)";
+
     static void mostrarMenu() {
         System.out.println("=====================================");
         System.out.println("              FotoDesk");
@@ -95,9 +97,18 @@ public class fotoDesk {
     }
 
     static String pedirHora() {
-        System.out.print("Ingrese la hora del evento: ");
-        return sc.nextLine();
-    }
+        String hora;
+        boolean valida;
+        do {
+        System.out.print("Ingrese la hora del evento (hh:mm am/pm, ej. 02:30 pm): ");
+        hora = sc.nextLine().trim().toLowerCase();
+        valida = hora.matches(FORMATO_HORA);
+        if (!valida) {
+            System.out.println("Hora inválida. Use el formato hh:mm am/pm, con hora de 1 a 12.");
+        }
+    } while (!valida);
+    return hora;
+}
 
     static void datosCliente(String Nombre, String Telefono){
         System.out.println("- Datos del cliente -");
@@ -106,10 +117,10 @@ public class fotoDesk {
         System.out.println(" ");
     }
 
-    static void fechaServicio(String fecha, String Hora, String Horario) {
+    static void fechaServicio(String fecha, String Hora) {
         System.out.println("- Fecha del servicio -");
         System.out.println(fecha);
-        System.out.println(Hora + " " + Horario);
+        System.out.println(Hora);
         System.out.println(" ");
     }
     static void servicio(String paquete){
@@ -145,7 +156,7 @@ public class fotoDesk {
         
     
     public static void main(String[] args) {
-        int opcion, opcion2 = 0, opcion3 = 0, opcion4 = 0;
+        int opcion, opcion2 = 0, opcion3 = 0;
         String Nombre = "", Telefono = "", paquete = "", fecha = "",
                Horario = "", Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
@@ -208,27 +219,6 @@ public class fotoDesk {
                     //FECHA Y HORA (Juan)
                     fecha = pedirFecha();
                     Hora = pedirHora();
-
-                    do {
-                        //Mañana o tarde (Corzo)
-                        System.out.println("Elija si sera en la mañana o en la tarde");
-                        System.out.println("1. Mañana");
-                        System.out.println("2. Tarde");
-                        System.out.println("Ingrese la opcion:");
-                        opcion3 = sc.nextInt();
-                        sc.nextLine();
-
-                        switch (opcion3) {
-                            case 1:
-                                Horario = "a.m";
-                                break;
-                            case 2:
-                                Horario = "p.m";
-                                break;
-                            default:
-                                System.out.println("Opcion no valida.");
-                        }
-                    } while (!(opcion3 > 0 && opcion3 < 3));
                     break;
 
                 case 3:
@@ -236,13 +226,13 @@ public class fotoDesk {
                     System.out.println("Desea añadir el servicio extra de dron?");
                     System.out.println("1. Si");
                     System.out.println("2. No");
-                    opcion4 = sc.nextInt();
+                    opcion3 = sc.nextInt();
                     sc.nextLine();
 
-                    if (opcion4 == 1) {
+                    if (opcion3 == 1) {
                         servicioExtra = 300;
                         Extra = "SI";
-                    } else if (opcion4 == 2) {
+                    } else if (opcion3 == 2) {
                         servicioExtra = 0;
                         Extra = "NO";
                     } else {
@@ -263,7 +253,7 @@ public class fotoDesk {
                     datosCliente(Nombre,Telefono);
 
                     //Fecha del servicio (Juan)
-                    fechaServicio(fecha, Hora, Horario);
+                    fechaServicio(fecha, Hora);
                     
                     // Servicios (Isaac Mercado)
                     servicio(paquete);
