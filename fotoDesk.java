@@ -7,11 +7,14 @@ import java.io.PrintWriter;
 import java.util.regex.Pattern;
 
 
-
 public class fotoDesk {
 
 
     static Scanner sc = new Scanner(System.in);
+    
+    static final String FORMATO_FECHA = "((0[1-9]|[12]\\d|3[01])/(0[13578]|1[02])"
+        + "|(0[1-9]|[12]\\d|30)/(0[469]|11)"
+        + "|(0[1-9]|1\\d|2\\d)/02)/20\\d{2}";
 
     static void mostrarMenu() {
         System.out.println("=====================================");
@@ -26,23 +29,23 @@ public class fotoDesk {
         System.out.println("Seleccione alguna de las opciones: ");
     }
 
-   static boolean nombreValido(String n) {
-    if (n.isEmpty() || n.length() > 50 || n.length() < 3) return false;
+    static boolean nombreValido(String n) {
+        if (n.isEmpty() || n.length() > 50 || n.length() < 3) return false;
 
-    for (char c : n.toCharArray())
-        if (!Character.isLetter(c) && c != ' ') return false;
-    return true;
-}
+        for (char c : n.toCharArray())
+            if (!Character.isLetter(c) && c != ' ') return false;
+        return true;
+    }
 
-static String Pedirnombre() {
-    String nombre;
-    do {
-        System.out.print("Escriba su nombre: ");
-        nombre = sc.nextLine().trim();
-        if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50, min 3, no vacio.");
-    } while (!nombreValido(nombre));
-    return nombre;
-}
+    static String Pedirnombre() {
+        String nombre;
+        do {
+            System.out.print("Escriba su nombre: ");
+            nombre = sc.nextLine().trim();
+            if (!nombreValido(nombre)) System.out.println("Nombre inválido. Solo letras y espacios, máx 50, min 3, no vacio.");
+        } while (!nombreValido(nombre));
+        return nombre;
+    }
 
     static String pedirTelefono() {
         String telefono;
@@ -67,19 +70,28 @@ static String Pedirnombre() {
         System.out.println("Ingrese una de las opciones: ");
     }
 
-    static String pedirDia() {
-        System.out.print("Ingrese el día del evento: ");
-        return sc.nextLine();
-    }
-
-    static String pedirMes() {
-        System.out.print("Ingrese el mes del evento: ");
-        return sc.nextLine();
-    }
-
-    static String pedirYear() {
-        System.out.print("Ingrese el año del evento: ");
-        return sc.nextLine();
+        static String pedirFecha() {
+        String fecha;
+        boolean valida;
+        do {
+            System.out.print("Ingrese la fecha del evento (dd/mm/aaaa): ");
+            fecha = sc.nextLine().trim();
+            valida = fecha.matches(FORMATO_FECHA);
+    
+            if (!valida) {
+                System.out.println("Fecha inválida. Use el formato dd/mm/aaaa con una fecha que exista.");
+            } else {
+                String[] partes = fecha.split("/");
+                int anio = Integer.parseInt(partes[2]);
+                boolean esBisiesto = (anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0;
+    
+                if (partes[0].equals("29") && partes[1].equals("02") && !esBisiesto) {
+                    System.out.println("El " + anio + " no es bisiesto: febrero tiene 28 días.");
+                    valida = false;
+                }
+            }
+        } while (!valida);
+        return fecha;
     }
 
     static String pedirHora() {
@@ -94,13 +106,12 @@ static String Pedirnombre() {
         System.out.println(" ");
     }
 
-    static void fechaServicio(String Dia, String Mes, String year, String Hora, String Horario) {
+    static void fechaServicio(String fecha, String Hora, String Horario) {
         System.out.println("- Fecha del servicio -");
-        System.out.println(Dia + "/" + Mes + "/" + year);
+        System.out.println(fecha);
         System.out.println(Hora + " " + Horario);
         System.out.println(" ");
     }
-
     static void servicio(String paquete){
         System.out.println("- Servicios -");
         System.out.println(paquete);
@@ -135,7 +146,7 @@ static String Pedirnombre() {
     
     public static void main(String[] args) {
         int opcion, opcion2 = 0, opcion3 = 0, opcion4 = 0;
-        String Nombre = "", Telefono = "", paquete = "", Dia = "", Mes = "", year = "",
+        String Nombre = "", Telefono = "", paquete = "", fecha = "",
                Horario = "", Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
 
@@ -166,7 +177,7 @@ static String Pedirnombre() {
                             mostrarPaquetes();
                             String entrada = sc.nextLine();
                             opcion2 = validarOpcion(entrada);
-                        } while (opcion == -1);
+                        } while (opcion2 == -1);
 
                         switch (opcion2) {
                             case 1:
@@ -192,12 +203,10 @@ static String Pedirnombre() {
                             default:
                                 System.out.println("Opcion no valida, ingrese un valor valido");
                         }
-                    } while (!(opcion2 != 5));
+                    } while (opcion2 != 5);
 
-                    //DIA, MES, YEAR, HORA (Juan)
-                    Dia = pedirDia();
-                    Mes = pedirMes();
-                    year = pedirYear();
+                    //FECHA Y HORA (Juan)
+                    fecha = pedirFecha();
                     Hora = pedirHora();
 
                     do {
@@ -254,7 +263,8 @@ static String Pedirnombre() {
                     datosCliente(Nombre,Telefono);
 
                     //Fecha del servicio (Juan)
-                     fechaServicio(Dia, Mes, year, Hora, Horario);
+                    fechaServicio(fecha, Hora, Horario);
+                    
                     // Servicios (Isaac Mercado)
                     servicio(paquete);
 
