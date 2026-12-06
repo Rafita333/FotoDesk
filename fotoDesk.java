@@ -131,6 +131,16 @@ static String Pedirnombre() {
     System.out.println("Lo que ingresó no es válido: escoja una de las opciones (1-5), no se aceptan letras.");
     return -1;                          // inválida → centinela
     }
+
+    static final String ARCHIVO = "paquetes.txt";
+
+    static void guardarServicio (String linea){
+        try (PrintWriter pw = new PrintWriter(new FileWriter(ARCHIVO,true))) {
+            pw.println(linea);
+        } catch (IOException e){
+            System.out.println("Error al guardar: " + e.getMessage());
+        }
+    }
         
     
     public static void main(String[] args) {
@@ -166,32 +176,48 @@ static String Pedirnombre() {
                             mostrarPaquetes();
                             String entrada = sc.nextLine();
                             opcion2 = validarOpcion(entrada);
-                        } while (opcion == -1);
-
-                        switch (opcion2) {
+                        } while (opcion2 == -1);
+                        switch(opcion2){
                             case 1:
                                 paquete = "15 años";
-                                precio = 2000;
+                                precio = 2000.0;
                                 break;
                             case 2:
                                 paquete = "Boda";
-                                precio = 5000;
+                                precio = 5000.0;
                                 break;
                             case 3:
-                                paquete = "Fotografia empresarial para negocios";
-                                precio = 500;
+                                paquete = "Fotografia empresarial";
+                                precio = 500.0;
                                 break;
                             case 4:
                                 paquete = "Fotografia de productos";
-                                precio = 250;
+                                precio = 250.0;
                                 break;
-
-                            case 5:
-                                break;
-
                             default:
-                                System.out.println("Opcion no valida, ingrese un valor valido");
+                                System.out.println("Opcion no valida.");
                         }
+                        try{
+
+                            if(Nombre.isEmpty()){throw new IllegalArgumentException("Falta el nombre de usuario."); }
+                            if(Telefono.isEmpty()){throw new IllegalArgumentException("Falta el nombre de usuario."); }
+                            if(paquete.isEmpty()){throw new IllegalArgumentException("Falta el nombre de usuario."); }
+                            if(precio == 0){throw new IllegalArgumentException("Falta el nombre de usuario."); }
+
+                            String fila = Nombre + "|" + Telefono + "|" + paquete + "|" + precio ;
+                            guardarServicio(fila);
+                            System.out.println("Se guardo el servicio correctamente.");
+                            System.out.println(" ");
+                            
+
+
+                        } catch(IllegalArgumentException e){
+                            System.out.println("Error: " + e.getMessage());
+                        }
+
+                        
+                         
+                        
                     } while (!(opcion2 != 5));
 
                     //DIA, MES, YEAR, HORA (Juan)
