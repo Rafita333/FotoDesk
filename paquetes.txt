@@ -1,0 +1,5 @@
+Juan Emilio|9988776655|Boda, 15 años, Fotografia de productos|12/04/2027, 06/08/2028, 12/04/2028|4:00 pm, 09:00 am, 06:00 pm|NO|8410.0
+Carlos Ek Balam|9987994433|Fotografia de productos|24/08/2027|05:00 pm|NO|290.0
+Tung Sahur|4455667788|15 años, Fotografia empresarial, Fotografia de productos|22/04/2027, 14/08/2028, 24/07/2028|3:00 pm, 6:00 am, 4:00 pm|NO|3190.0
+Tung Sahur|4455667788|Boda|23/08/2028|5:00 pm|SI|6148.0
+Juan|9988554433|15 años, Fotografia de productos|12/03/2027, 14/05/2028|04:30 pm, 9:00 am|SI|2958.0

@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.FileWriter;
 import java.io.FileReader;
 import java.io.PrintWriter;
-import java.util.regex.Pattern;
 
 public class fotoDesk {
 
@@ -14,7 +13,18 @@ public class fotoDesk {
             + "|(0[1-9]|[12]\\d|30)/(0[469]|11)"
             + "|(0[1-9]|1\\d|2\\d)/02)/20\\d{2}";
 
-    static final String FORMATO_HORA = "(0?[1-9]||1[0-2]):[0-5]\\d ?(am|pm)";
+    static final String FORMATO_HORA = "(0?[1-9]|1[0-2]):[0-5]\\d ?(am|pm)";
+
+    // Arreglos paralelos: Misma posición en todos para un mismo servicio.
+    static final int MAX = 100;
+    static final String[] nombres = new String[MAX];
+    static final String[] telefonos = new String[MAX];
+    static final String[] paquetes = new String[MAX];
+    static final String[] fechas = new String[MAX];
+    static final String[] horas = new String[MAX];
+    static final String[] extras = new String[MAX];
+    static final double[] totales = new double[MAX];
+    static int cantidad = 0;
 
     static void mostrarMenu() {
         System.out.println("=====================================");
@@ -25,11 +35,12 @@ public class fotoDesk {
         System.out.println("2. Seleccion de servicio (paquete,fecha y horario)");
         System.out.println("3. Seleccion de extras");
         System.out.println("4. Registrar servicios");
-        // agregue la opción 5 para consultar servicios y se movió Salir a la 6 esto es
+        // agregue la opción 5 para consultar servicios y se movió Salir a la 7 esto es
         // para que desde
-        // el msmo menú puedas ver todos los servicios que ya se registraron antes
+        // el mismo menú puedas ver todos los servicios que ya se registraron antes
         System.out.println("5. Consultar Servicios");
-        System.out.println("6. Salir");
+        System.out.println("6. Servicios por precio (mayor a menor)");
+        System.out.println("7. Salir");
         System.out.println("Seleccione alguna de las opciones: ");
     }
 
@@ -68,10 +79,10 @@ public class fotoDesk {
 
     static void mostrarPaquetes() {
         System.out.println("-- Paquetes fotograficos --");
-        System.out.println("1. 15 años");
-        System.out.println("2. Boda");
-        System.out.println("3. Fotografia empresarial para negocios");
-        System.out.println("4. Fotografia de productos");
+        System.out.println("1. 15 años (2000 MXN)");
+        System.out.println("2. Boda (5000 MXN)");
+        System.out.println("3. Fotografia empresarial para negocios (500 MXN)");
+        System.out.println("4. Fotografia de productos (250 MXN)");
         System.out.println("5. Volver al menu");
         System.out.println("Ingrese una de las opciones: ");
     }
@@ -146,7 +157,7 @@ public class fotoDesk {
         if (servicioExtra > 0) {
             System.out.println("Extra - $" + servicioExtra);
         }
-        System.out.println("IVA - 16% -$" + precioIVA); // Faltaba el precio IVA
+        System.out.println("IVA (16%) - $" + precioIVA); // Faltaba el precio IVA
         System.out.println(" ");
         System.out.println("-------------------");
         System.out.println("Subtotal: $" + subtotal);
@@ -196,19 +207,108 @@ public class fotoDesk {
         }
     }
 
+    // Guarda un servicio en todos los arreglos en la primera posición libre
+    static void registrarEnArreglos(String n, String t, String p, String f,
+            String h, String e, double tot) {
+        if (cantidad < MAX) {
+            nombres[cantidad] = n;
+            telefonos[cantidad] = t;
+            paquetes[cantidad] = p;
+            fechas[cantidad] = f;
+            horas[cantidad] = h;
+            extras[cantidad] = e;
+            totales[cantidad] = tot;
+            cantidad++;
+        } else {
+            System.out.println("No se pueden registrar más servicios, ya no hay espacio.");
+        }
+    }
+
+    // Al iniciar el programa pasa lo guardado en paquetes.txt a los arreglos
+    static void cargarServicios() {
+        try (BufferedReader br = new BufferedReader(new FileReader(ARCHIVO))) {
+            String linea;
+            while ((linea = br.readLine()) != null) {
+                String[] d = linea.split("\\|");
+                if (d.length == 7)
+                    registrarEnArreglos(d[0], d[1], d[2], d[3], d[4], d[5],
+                            Double.parseDouble(d[6]));
+            }
+        } catch (IOException | NumberFormatException e) {
+            // Si no hay archivo o hay error se ignora.
+        }
+    }
+
+    static void intercambiarTexto(String[] a, int j) {
+        String temp = a[j];
+        a[j] = a[j + 1];
+        a[j + 1] = temp;
+    }
+
+    // Intercambia la posición j con j + 1 en todos los arreglos.
+    static void intercambiar(int j) {
+        intercambiarTexto(nombres, j);
+        intercambiarTexto(telefonos, j);
+        intercambiarTexto(paquetes, j);
+        intercambiarTexto(fechas, j);
+        intercambiarTexto(horas, j);
+        intercambiarTexto(extras, j);
+        double temp = totales[j];
+        totales[j] = totales[j + 1];
+        totales[j + 1] = temp;
+    }
+
+    // Burbuja de mayor a menor por total
+    static void ordenarPorTotalDescendente() {
+        for (int i = 0; i < cantidad - 1; i++) {
+            for (int j = 0; j < cantidad - 1 - i; j++) {
+                if (totales[j] < totales[j + 1]) {
+                    intercambiar(j);
+                }
+            }
+        }
+    }
+
+    static void mostrarServicios(String titulo, String filtro) {
+        int mostrados = 0;
+        System.out.println(titulo);
+        for (int i = 0; i < cantidad; i++) {
+            if (coincide(i, filtro)) {
+                mostrados++;
+                System.out.println(mostrados + ". " + nombres[i] + " | " + paquetes[i]
+                        + " | " + fechas[i] + " | " + horas[i] + " | $" + totales[i]);
+            }
+        }
+        if (mostrados == 0)
+            System.out.println("No se encontraron servicios.");
+    }
+
+    static String pedirFiltro() {
+        System.out.print("Nombre o telefono del cliente (Enter para ver todos): ");
+        return sc.nextLine().trim().toLowerCase();
+    }
+
+    static boolean coincide(int i, String filtro) {
+        return filtro.isEmpty()
+                || nombres[i].toLowerCase().contains(filtro)
+                || telefonos[i].contains(filtro);
+    }
+
     public static void main(String[] args) {
         int opcion, opcion2 = 0, opcion3 = 0;
         String Nombre = "", Telefono = "", paquete = "", fecha = "",
-                Horario = "", Hora = "", Extra = "";
+                Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
+
+        cargarServicios();
 
         do {
             // Menu principal(Juan)
             do {
                 mostrarMenu();
                 String entrada = sc.nextLine().trim();
-                // El menu principal ahora valida del 1 al 6
-                opcion = validarOpcion(entrada, 6);
+                // El menu principal ahora valida del 1 al 7
+                opcion = validarOpcion(entrada, 7);
             } while (opcion == -1);
 
             switch (opcion) {
@@ -243,7 +343,7 @@ public class fotoDesk {
                     // Cree las variables temporales para no borrar nada de los datos anteriores
                     //
                     String nombrePaquete = "";
-                    // 
+                    //
                     double precioPaquete = 0;
                     switch (opcion2) {
                         case 1:
@@ -291,7 +391,7 @@ public class fotoDesk {
 
                     // Servicio extra (Corzo)
                     do {
-                        System.out.println("Desea añadir el servicio extra de dron? (1. Si / 2. No)");
+                        System.out.println("Desea añadir el servicio extra de dron por 300 MXN? (1. Si / 2. No)");
                         opcion3 = validarOpcion(sc.nextLine().trim(), 2);
                     } while (opcion3 == -1);
 
@@ -327,6 +427,8 @@ public class fotoDesk {
                     // Guarda el ticket completo en el archivo de paquetes
                     guardarServicio(Nombre + "|" + Telefono + "|" + paquete + "|" + fecha + "|" + Hora + "|" + Extra
                             + "|" + Total);
+                    // Tambien lo guarda en los arreglos (ANTES de limpiar las variables)
+                    registrarEnArreglos(Nombre, Telefono, paquete, fecha, Hora, Extra, Total);
                     paquete = "";
                     fecha = "";
                     Hora = "";
@@ -337,19 +439,25 @@ public class fotoDesk {
 
                 // Consulta los servicios
                 case 5:
-                    consultarServicios();
+                    mostrarServicios("-- Servicios registrados --", pedirFiltro());
                     break;
 
-                // Solo cambiamos el numero de opcion salir a 6
+                // Ordena con burbuja de mayor a menor y muestra el resultado
+                case 6:
+                    ordenarPorTotalDescendente();
+                    mostrarServicios("-- Servicios de mayor a menor precio --", pedirFiltro());
+                    break;
+
+                // Solo cambiamos el numero de opcion salir a 7
                 default:
-                    if (opcion == 6) {
+                    if (opcion == 7) {
                         System.out.println("Gracias por utilizar el programa");
                     } else {
                         System.out.println("Opcion no valida");
                     }
             }
 
-        } while (opcion != 6);
+        } while (opcion != 7);
 
         sc.close();
     }
