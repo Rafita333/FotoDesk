@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.io.FileWriter;
 import java.io.FileReader;
 import java.io.PrintWriter;
-import java.util.regex.Pattern;
+
 
 
 public class fotoDesk {
@@ -163,12 +163,54 @@ public class fotoDesk {
             System.out.println("Error al guardar: " + e.getMessage());
         }
     }
+
+    public static void LeerArchivo() {
+    try (BufferedReader br = new BufferedReader(new FileReader("paquetes.txt"))) {
+        String fila;
+        String nombreAnterior = "";
+        int contador = 1;
+
+        while ((fila = br.readLine()) != null) {
+            String[] partes = fila.split("\\|");
+            if (partes.length < 6) continue;
+
+            String Nombre   = partes[0].trim();
+            String Telefono = partes[1].trim();
+            String paquete  = partes[2].trim();
+            String precio   = partes[3].trim();
+            String fecha    = partes[4].trim();
+            String Hora     = partes[5].trim();
+
+            // ¿Es un cliente nuevo?
+            if (!Nombre.equals(nombreAnterior)) {
+                System.out.println("- Datos del cliente -");
+                System.out.println("Nombre completo: " + Nombre);
+                System.out.println("Número de contacto: " + Telefono);
+                System.out.println();
+                System.out.println("- Fecha del servicio -");
+                System.out.println(fecha);
+                System.out.println(Hora);
+                System.out.println();
+                System.out.println("- Servicios -");
+
+                contador = 1;
+                nombreAnterior = Nombre;   // <-- guardamos para la próxima
+            }
+
+            System.out.println(contador + ") " + paquete + " - " + precio);
+            contador++;
+        }
+    } catch (IOException e) {
+        System.out.println("Error al leer: " + e.getMessage());
+    }
+}
+
         
     
     public static void main(String[] args) {
         int opcion, opcion2 = 0, opcion3 = 0;
         String Nombre = "", Telefono = "", paquete = "", fecha = "",
-               Horario = "", Hora = "", Extra = "";
+                 Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
 
         do {
@@ -219,6 +261,10 @@ public class fotoDesk {
                             default:
                                 System.out.println("Opcion no valida.");
                         }
+
+                        fecha = pedirFecha();
+                        Hora = pedirHora();
+
                         try{
 
                             if(Nombre.isEmpty()){throw new IllegalArgumentException("Falta el nombre de usuario."); }
@@ -226,7 +272,7 @@ public class fotoDesk {
                             if(paquete.isEmpty()){throw new IllegalArgumentException("Falta el nombre de usuario."); }
                             if(precio == 0){throw new IllegalArgumentException("Falta el nombre de usuario."); }
 
-                            String fila = Nombre + "|" + Telefono + "|" + paquete + "|" + precio ;
+                            String fila = Nombre + "|" + Telefono + "|" + paquete + "|" + precio + "|" + fecha + "|" + Hora ;
                             guardarServicio(fila);
                             System.out.println("Se guardo el servicio correctamente.");
                             System.out.println(" ");
@@ -243,8 +289,7 @@ public class fotoDesk {
                     } while (!(opcion2 != 5));
 
                     //FECHA Y HORA (Juan)
-                    fecha = pedirFecha();
-                    Hora = pedirHora();
+                    
                     break;
 
                 case 3:
@@ -276,13 +321,8 @@ public class fotoDesk {
                     System.out.println("        REGISTRO DE SERVICIO");
                     System.out.println("=====================================");
                     //Datos del cliente (Rafael)
-                    datosCliente(Nombre,Telefono);
-
-                    //Fecha del servicio (Juan)
-                    fechaServicio(fecha, Hora);
                     
-                    // Servicios (Isaac Mercado)
-                    servicio(paquete);
+                    LeerArchivo();
 
                     // Servicio extra(Isaac Mercado)
                     servicioExtra(Extra);
