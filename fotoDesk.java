@@ -309,23 +309,6 @@ public class fotoDesk {
                     // FECHA Y HORA (Juan)
                     fecha = pedirFecha();
                     Hora = pedirHora();
-<<<<<<< HEAD
-                        try{
-
-                            String fila = Nombre + "|" + Telefono + "|" + paquete + "|" + precio + "|" + fecha + "|" + Hora ;
-                            guardarServicio(fila);
-                            System.out.println("Se guardo el servicio correctamente.");
-                            System.out.println(" ");
-                            
-
-
-                        } catch(IllegalArgumentException e){
-                            System.out.println("Error: " + e.getMessage());
-                        }
-
-                    //FECHA Y HORA (Juan)
-                    
-=======
                     paquete = paquete.isEmpty() ? nombrePaquete : paquete + ", " + nombrePaquete;
                     precio += precioPaquete;
                     // Esto sirve para resetear lo del dron antes se habia seleccionado el
@@ -333,7 +316,6 @@ public class fotoDesk {
                     // al volver al menu no debe aparecer seleccionado
                     Extra = "";
                     servicioExtra = 0;
->>>>>>> isaac-desarrollo
                     break;
 
                 case 3:
@@ -375,9 +357,6 @@ public class fotoDesk {
 
                     // Servicio extra(Isaac Mercado)
                     servicioExtra(Extra);
-<<<<<<< HEAD
-                    precioIVA(subtotal, precio, servicioExtra, Total);
-=======
                     precioIVA(subtotal, precio, servicioExtra, precioIVA, Total);
 
                     // Guarda el ticket completo en el archivo de paquetes
@@ -389,7 +368,6 @@ public class fotoDesk {
                     Extra = "";
                     precio = 0;
                     servicioExtra = 0;
->>>>>>> isaac-desarrollo
                     break;
 
                 // Consulta los servicios
