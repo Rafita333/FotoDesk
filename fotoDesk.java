@@ -142,7 +142,10 @@ public class fotoDesk {
 
     static void precioIVA(double subtotal, double precio, double servicioExtra, double precioIVA, double Total) {
         System.out.println("Servicio - $" + precio);
-        System.out.println("Extra - $" + servicioExtra);
+        // Solo muestra el de Extra en el ticket si si se contrato
+        if (servicioExtra > 0) {
+            System.out.println("Extra - $" + servicioExtra);
+        }
         System.out.println("IVA - 16% -$" + precioIVA); // Faltaba el precio IVA
         System.out.println(" ");
         System.out.println("-------------------");
@@ -309,7 +312,10 @@ public class fotoDesk {
                     datosCliente(Nombre, Telefono);
                     fechaServicio(fecha, Hora);
                     servicio(paquete);
-                    servicioExtra(Extra);
+                    // Solo se muestra si el cliente eligio SI
+                    if (Extra.equals("SI")) {
+                        servicioExtra(Extra);
+                    }
                     precioIVA(subtotal, precio, servicioExtra, precioIVA, Total);
 
                     // Guarda el ticket completo en el archivo de paquetes
