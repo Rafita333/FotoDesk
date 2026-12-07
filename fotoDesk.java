@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.io.FileWriter;
 import java.io.FileReader;
 import java.io.PrintWriter;
-
+import java.util.regex.Pattern;
 
 public class fotoDesk {
 
@@ -193,53 +193,10 @@ public class fotoDesk {
         }
     }
 
-    public static void LeerArchivo() {
-    try (BufferedReader br = new BufferedReader(new FileReader("paquetes.txt"))) {
-        String fila;
-        String nombreAnterior = "";
-        int contador = 1;
-
-        while ((fila = br.readLine()) != null) {
-            String[] partes = fila.split("\\|");
-            if (partes.length < 6) continue;
-
-            String Nombre   = partes[0].trim();
-            String Telefono = partes[1].trim();
-            String paquete  = partes[2].trim();
-            String precio   = partes[3].trim();
-            String fecha    = partes[4].trim();
-            String Hora     = partes[5].trim();
-
-            // ¿Es un cliente nuevo?
-            if (!Nombre.equals(nombreAnterior)) {
-                System.out.println("- Datos del cliente -");
-                System.out.println("Nombre completo: " + Nombre);
-                System.out.println("Número de contacto: " + Telefono);
-                System.out.println();
-                System.out.println("- Fecha del servicio -");
-                System.out.println(fecha);
-                System.out.println(Hora);
-                System.out.println();
-                System.out.println("- Servicios -");
-
-                contador = 1;
-                nombreAnterior = Nombre;   // <-- guardamos para la próxima
-            }
-
-            System.out.println(contador + ") " + paquete + " - " + precio);
-            contador++;
-        }
-    } catch (IOException e) {
-        System.out.println("Error al leer: " + e.getMessage());
-    }
-}
-
-        
-    
     public static void main(String[] args) {
         int opcion, opcion2 = 0, opcion3 = 0;
         String Nombre = "", Telefono = "", paquete = "", fecha = "",
-                 Hora = "", Extra = "";
+                Horario = "", Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
 
         do {
@@ -302,8 +259,6 @@ public class fotoDesk {
                             nombrePaquete = "Fotografia de productos";
                             precioPaquete = 250.0;
                             break;
-                        default:
-                            System.out.println("Opcion no valida.");
                     }
 
                     // FECHA Y HORA (Juan)
@@ -351,11 +306,9 @@ public class fotoDesk {
                     System.out.println("=====================================");
                     System.out.println("        REGISTRO DE SERVICIO");
                     System.out.println("=====================================");
-                    //Datos del cliente (Rafael)
-                    
-                    LeerArchivo();
-
-                    // Servicio extra(Isaac Mercado)
+                    datosCliente(Nombre, Telefono);
+                    fechaServicio(fecha, Hora);
+                    servicio(paquete);
                     servicioExtra(Extra);
                     precioIVA(subtotal, precio, servicioExtra, precioIVA, Total);
 
@@ -372,13 +325,11 @@ public class fotoDesk {
 
                 // Consulta los servicios
                 case 5:
-
                     consultarServicios();
                     break;
 
                 // Solo cambiamos el numero de opcion salir a 6
                 default:
-
                     if (opcion == 6) {
                         System.out.println("Gracias por utilizar el programa");
                     } else {
