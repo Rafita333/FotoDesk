@@ -14,7 +14,7 @@ public class fotoDesk {
             + "|(0[1-9]|[12]\\d|30)/(0[469]|11)"
             + "|(0[1-9]|1\\d|2\\d)/02)/20\\d{2}";
 
-    static final String FORMATO_HORA = "(0?[1-9]|1[0-2]):[0-5]\\d ?(am|pm)";
+    static final String FORMATO_HORA = "(0?[1-9]||1[0-2]):[0-5]\\d ?(am|pm)";
 
     static void mostrarMenu() {
         System.out.println("=====================================");
@@ -25,7 +25,11 @@ public class fotoDesk {
         System.out.println("2. Seleccion de servicio (paquete,fecha y horario)");
         System.out.println("3. Seleccion de extras");
         System.out.println("4. Registrar servicios");
-        System.out.println("5. Salir");
+        // agregue la opción 5 para consultar servicios y se movió Salir a la 6 esto es
+        // para que desde
+        // el msmo menú puedas ver todos los servicios que ya se registraron antes
+        System.out.println("5. Consultar Servicios");
+        System.out.println("6. Salir");
         System.out.println("Seleccione alguna de las opciones: ");
     }
 
@@ -136,10 +140,13 @@ public class fotoDesk {
         System.out.println(" ");
     }
 
-    static void precioIVA(double subtotal, double precio, double servicioExtra, double Total) {
+    static void precioIVA(double subtotal, double precio, double servicioExtra, double precioIVA, double Total) {
         System.out.println("Servicio - $" + precio);
-        System.out.println("Extra - $" + servicioExtra);
-        System.out.println("IVA - 16%");
+        // Solo muestra el de Extra en el ticket si si se contrato
+        if (servicioExtra > 0) {
+            System.out.println("Extra - $" + servicioExtra);
+        }
+        System.out.println("IVA - 16% -$" + precioIVA); // Faltaba el precio IVA
         System.out.println(" ");
         System.out.println("-------------------");
         System.out.println("Subtotal: $" + subtotal);
@@ -147,12 +154,36 @@ public class fotoDesk {
         System.out.println("=====================================");
     }
 
-    static int validarOpcion(String opc) {
-        if (opc.matches("[1-5]")) {
-            return Integer.parseInt(opc); // válida → devuelve 1..5
+    // max va a recibir la opcion que envie el usuarioes como una cajita
+    // reutilizable por que
+    // se usara para cada seccion del menu
+
+    static int validarOpcion(String opc, int max) {
+        if (opc.matches("[1-" + max + "]")) {
+            return Integer.parseInt(opc);
         }
-        System.out.println("Lo que ingresó no es válido: escoja una de las opciones (1-5), no se aceptan letras.");
-        return -1; // inválida → centinela
+        System.out.println("Opcion invalida (1-" + max + ").");
+        return -1;
+    }
+
+    // Consulta leyendo paquetes.txt línea por línea
+    static void consultarServicios() {
+        System.out.print("Nombre o telefono a buscar (Enter para ver todos): ");
+        String filtro = sc.nextLine().trim().toLowerCase();
+        try (BufferedReader br = new BufferedReader(new FileReader(ARCHIVO))) {
+            String linea;
+            boolean hayDatos = false;
+            while ((linea = br.readLine()) != null) {
+                if (filtro.isEmpty() || linea.toLowerCase().contains(filtro)) {
+                    System.out.println(linea);
+                    hayDatos = true;
+                }
+            }
+            if (!hayDatos)
+                System.out.println("No se encontraron registros.");
+        } catch (IOException e) {
+            System.out.println("No hay registros todavia.");
+        }
     }
 
     static final String ARCHIVO = "paquetes.txt";
@@ -168,103 +199,115 @@ public class fotoDesk {
     public static void main(String[] args) {
         int opcion, opcion2 = 0, opcion3 = 0;
         String Nombre = "", Telefono = "", paquete = "", fecha = "",
-                Hora = "", Extra = "";
+                Horario = "", Hora = "", Extra = "";
         double servicioExtra = 0, precio = 0, subtotal = 0, precioIVA = 0, Total = 0;
 
         do {
             // Menu principal(Juan)
             do {
                 mostrarMenu();
-                String entrada = sc.nextLine();
-                opcion = validarOpcion(entrada);
+                String entrada = sc.nextLine().trim();
+                // El menu principal ahora valida del 1 al 6
+                opcion = validarOpcion(entrada, 6);
             } while (opcion == -1);
 
             switch (opcion) {
                 case 1:
                     // Solicitud de nombre y telefono (Rafael)
                     Nombre = Pedirnombre();
-
                     Telefono = pedirTelefono();
+                    // lo que hacemos es limpiar el servicio anterior si registran un cliente nuevo
+                    paquete = "";
+                    fecha = "";
+                    Hora = "";
+                    Extra = "";
+                    precio = 0;
+                    servicioExtra = 0;
                     break;
 
                 case 2:
-                    // Sin datos del cliente no se puede continuar
+                    // No deja elegir paquete sin nombre y teléfono
                     if (Nombre.isEmpty() || Telefono.isEmpty()) {
-                        System.out.println("Primero registre los datos del cliente (opción 1).");
+                        System.out.println("Primero registra nombre y telefono (Opcion 1).");
                         break;
                     }
 
-                    // Se reinicia para que no quede el paquete de una vuelta anterior
-                    paquete = "";
-                    precio = 0;
-
+                    // Mostrar paquetes(Rafael)
                     do {
-                        // Mostrar paquetes(Rafael)
-                        do {
-                            mostrarPaquetes();
-                            String entrada = sc.nextLine();
-                            opcion2 = validarOpcion(entrada);
-                        } while (opcion2 == -1);
-                        switch (opcion2) {
-                            case 1:
-                                paquete = "15 años";
-                                precio = 2000.0;
-                                break;
-                            case 2:
-                                paquete = "Boda";
-                                precio = 5000.0;
-                                break;
-                            case 3:
-                                paquete = "Fotografia empresarial";
-                                precio = 500.0;
-                                break;
-                            case 4:
-                                paquete = "Fotografia de productos";
-                                precio = 250.0;
-                                break;
-                            case 5:
-                                break;
-                        }
-                    } while (opcion2 != 5);
-
-                    // Si salió sin elegir ningún paquete, no sigue
-                    if (paquete.isEmpty()) {
-                        System.out.println("No seleccionó ningún paquete.");
+                        mostrarPaquetes();
+                        opcion2 = validarOpcion(sc.nextLine().trim(), 5);
+                    } while (opcion2 == -1);
+                    if (opcion2 == 5)
                         break;
+
+                    // Cree las variables temporales para no borrar nada de los datos anteriores
+                    //
+                    String nombrePaquete = "";
+                    // 
+                    double precioPaquete = 0;
+                    switch (opcion2) {
+                        case 1:
+                            nombrePaquete = "15 años";
+                            precioPaquete = 2000.0;
+                            break;
+                        case 2:
+                            nombrePaquete = "Boda";
+                            precioPaquete = 5000.0;
+                            break;
+                        case 3:
+                            nombrePaquete = "Fotografia empresarial";
+                            precioPaquete = 500.0;
+                            break;
+                        case 4:
+                            nombrePaquete = "Fotografia de productos";
+                            precioPaquete = 250.0;
+                            break;
                     }
 
                     // FECHA Y HORA (Juan)
-                    fecha = pedirFecha();
-                    Hora = pedirHora();
+                    // Solo se guardaba una fecha si habia 2 servicios o mas // Aporte Isaac:)
+                    // Primero creamos las 2 variables
 
-                    // Se guarda una sola vez, con todos los datos
-                    String fila = Nombre + "|" + Telefono + "|" + paquete + "|" + precio + "|" + fecha + "|" + Hora;
-                    guardarServicio(fila);
-                    System.out.println("Se guardo el servicio correctamente.");
-                    System.out.println(" ");
+                    String nuevaFecha = pedirFecha();
+                    String nuevaHora = pedirHora();
+
+                    fecha = fecha.isEmpty() ? nuevaFecha : fecha + ", " + nuevaFecha;
+                    Hora = Hora.isEmpty() ? nuevaHora : Hora + ", " + nuevaHora; // nuevaHora
+                    paquete = paquete.isEmpty() ? nombrePaquete : paquete + ", " + nombrePaquete;
+                    precio += precioPaquete;
+                    // Esto sirve para resetear lo del dron antes se habia seleccionado el
+                    // servicioExtra de dron entonces
+                    // al volver al menu no debe aparecer seleccionado
+                    Extra = "";
+                    servicioExtra = 0;
                     break;
 
                 case 3:
-                    // Servicio extra (Corzo)
-                    System.out.println("Desea añadir el servicio extra de dron?");
-                    System.out.println("1. Si");
-                    System.out.println("2. No");
-                    opcion3 = sc.nextInt();
-                    sc.nextLine();
-
-                    if (opcion3 == 1) {
-                        servicioExtra = 300;
-                        Extra = "SI";
-                    } else if (opcion3 == 2) {
-                        servicioExtra = 0;
-                        Extra = "NO";
-                    } else {
-                        System.out.println("Opcion no valida");
+                    // No deja elegir extra sin paquete, fecha y hora
+                    if (paquete.isEmpty() || fecha.isEmpty() || Hora.isEmpty()) {
+                        System.out.println("Primero selecciona paquete, fecha y hora (Opcion 2).");
+                        break;
                     }
+
+                    // Servicio extra (Corzo)
+                    do {
+                        System.out.println("Desea añadir el servicio extra de dron? (1. Si / 2. No)");
+                        opcion3 = validarOpcion(sc.nextLine().trim(), 2);
+                    } while (opcion3 == -1);
+
+                    servicioExtra = (opcion3 == 1) ? 300 : 0;
+                    Extra = (opcion3 == 1) ? "SI" : "NO";
                     break;
 
                 case 4:
-                    // Calculos
+                    // No va a dejar imprimir si falta algún dato
+                    if (Nombre.isEmpty() || Telefono.isEmpty() || paquete.isEmpty() || fecha.isEmpty() || Hora.isEmpty()
+                            || Extra.isEmpty()) {
+                        System.out.println("No puedes imprimir el ticket: completa primero las opciones 1, 2 y 3.");
+                        break;
+                    }
+
+                    // Calculos(No para funcion)
                     subtotal = precio + servicioExtra;
                     precioIVA = subtotal * 0.16;
                     Total = subtotal + precioIVA;
@@ -272,31 +315,41 @@ public class fotoDesk {
                     System.out.println("=====================================");
                     System.out.println("        REGISTRO DE SERVICIO");
                     System.out.println("=====================================");
-                    // Datos del cliente (Rafael)
                     datosCliente(Nombre, Telefono);
-
-                    // Fecha del servicio (Juan)
                     fechaServicio(fecha, Hora);
-
-                    // Servicios (Isaac Mercado)
                     servicio(paquete);
+                    // Solo se muestra si el cliente eligio SI
+                    if (Extra.equals("SI")) {
+                        servicioExtra(Extra);
+                    }
+                    precioIVA(subtotal, precio, servicioExtra, precioIVA, Total);
 
-                    // Servicio extra(Isaac Mercado)
-                    servicioExtra(Extra);
-
-                    // Precios e IVA(Isaac Mercado)
-                    precioIVA(subtotal, precio, servicioExtra, Total);
+                    // Guarda el ticket completo en el archivo de paquetes
+                    guardarServicio(Nombre + "|" + Telefono + "|" + paquete + "|" + fecha + "|" + Hora + "|" + Extra
+                            + "|" + Total);
+                    paquete = "";
+                    fecha = "";
+                    Hora = "";
+                    Extra = "";
+                    precio = 0;
+                    servicioExtra = 0;
                     break;
 
+                // Consulta los servicios
+                case 5:
+                    consultarServicios();
+                    break;
+
+                // Solo cambiamos el numero de opcion salir a 6
                 default:
-                    if (opcion == 5) {
+                    if (opcion == 6) {
                         System.out.println("Gracias por utilizar el programa");
                     } else {
                         System.out.println("Opcion no valida");
                     }
             }
 
-        } while (opcion != 5);
+        } while (opcion != 6);
 
         sc.close();
     }
