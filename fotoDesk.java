@@ -265,8 +265,14 @@ public class fotoDesk {
                     }
 
                     // FECHA Y HORA (Juan)
-                    fecha = pedirFecha();
-                    Hora = pedirHora();
+                    // Solo se guardaba una fecha si habia 2 servicios o mas // Aporte Isaac:)
+                    // Primero creamos las 2 variables
+
+                    String nuevaFecha = pedirFecha();
+                    String nuevaHora = pedirHora();
+
+                    fecha = fecha.isEmpty() ? nuevaFecha : fecha + ", " + nuevaFecha;
+                    Hora = Hora.isEmpty() ? nuevaHora : Hora + ", " + nuevaHora; // nuevaHora
                     paquete = paquete.isEmpty() ? nombrePaquete : paquete + ", " + nombrePaquete;
                     precio += precioPaquete;
                     // Esto sirve para resetear lo del dron antes se habia seleccionado el
