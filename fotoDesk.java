@@ -140,10 +140,10 @@ public class fotoDesk {
         System.out.println(" ");
     }
 
-    static void precioIVA(double subtotal, double precio, double servicioExtra, double Total) {
+    static void precioIVA(double subtotal, double precio, double servicioExtra, double precioIVA, double Total) {
         System.out.println("Servicio - $" + precio);
         System.out.println("Extra - $" + servicioExtra);
-        System.out.println("IVA - 16%");
+        System.out.println("IVA - 16% -$" + precioIVA); // Faltaba el precio IVA
         System.out.println(" ");
         System.out.println("-------------------");
         System.out.println("Subtotal: $" + subtotal);
@@ -235,30 +235,42 @@ public class fotoDesk {
                         opcion2 = validarOpcion(sc.nextLine().trim(), 5);
                     } while (opcion2 == -1);
                     if (opcion2 == 5)
-                        break; 
+                        break;
 
+                    // Cree las variables temporales para no borrar nada de los datos anteriores
+                    //
+                    String nombrePaquete = "";
+                    // 
+                    double precioPaquete = 0;
                     switch (opcion2) {
                         case 1:
-                            paquete = "15 años";
-                            precio = 2000.0;
+                            nombrePaquete = "15 años";
+                            precioPaquete = 2000.0;
                             break;
                         case 2:
-                            paquete = "Boda";
-                            precio = 5000.0;
+                            nombrePaquete = "Boda";
+                            precioPaquete = 5000.0;
                             break;
                         case 3:
-                            paquete = "Fotografia empresarial";
-                            precio = 500.0;
+                            nombrePaquete = "Fotografia empresarial";
+                            precioPaquete = 500.0;
                             break;
                         case 4:
-                            paquete = "Fotografia de productos";
-                            precio = 250.0;
+                            nombrePaquete = "Fotografia de productos";
+                            precioPaquete = 250.0;
                             break;
                     }
 
                     // FECHA Y HORA (Juan)
                     fecha = pedirFecha();
                     Hora = pedirHora();
+                    paquete = paquete.isEmpty() ? nombrePaquete : paquete + ", " + nombrePaquete;
+                    precio += precioPaquete;
+                    // Esto sirve para resetear lo del dron antes se habia seleccionado el
+                    // servicioExtra de dron entonces
+                    // al volver al menu no debe aparecer seleccionado
+                    Extra = "";
+                    servicioExtra = 0;
                     break;
 
                 case 3:
@@ -279,7 +291,7 @@ public class fotoDesk {
                     break;
 
                 case 4:
-                    // No va a dejar imprimir si falta algún dato 
+                    // No va a dejar imprimir si falta algún dato
                     if (Nombre.isEmpty() || Telefono.isEmpty() || paquete.isEmpty() || fecha.isEmpty() || Hora.isEmpty()
                             || Extra.isEmpty()) {
                         System.out.println("No puedes imprimir el ticket: completa primero las opciones 1, 2 y 3.");
@@ -298,14 +310,23 @@ public class fotoDesk {
                     fechaServicio(fecha, Hora);
                     servicio(paquete);
                     servicioExtra(Extra);
-                    precioIVA(subtotal, precio, servicioExtra, Total);
+                    precioIVA(subtotal, precio, servicioExtra, precioIVA, Total);
 
                     // Guarda el ticket completo en el archivo de paquetes
                     guardarServicio(Nombre + "|" + Telefono + "|" + paquete + "|" + fecha + "|" + Hora + "|" + Extra
                             + "|" + Total);
+                    // 
+                    //
+                    paquete = "";
+                    // 
+                    fecha = "";
+                    Hora = "";
+                    Extra = "";
+                    precio = 0;
+                    servicioExtra = 0;
                     break;
 
-                // Consulta los servicios 
+                // Consulta los servicios
                 case 5:
                     consultarServicios();
                     break;
