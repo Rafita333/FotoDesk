@@ -14,7 +14,7 @@ public class fotoDesk {
             + "|(0[1-9]|[12]\\d|30)/(0[469]|11)"
             + "|(0[1-9]|1\\d|2\\d)/02)/20\\d{2}";
 
-    static final String FORMATO_HORA = "(0?[1-9]||1[0-2]):[0-5]\\d ?(am|pm)";
+    static final String FORMATO_HORA = "(0?[1-9]|1[0-2]):[0-5]\\d ?(am|pm)";
 
     static void mostrarMenu() {
         System.out.println("=====================================");
@@ -68,10 +68,10 @@ public class fotoDesk {
 
     static void mostrarPaquetes() {
         System.out.println("-- Paquetes fotograficos --");
-        System.out.println("1. 15 años");
-        System.out.println("2. Boda");
-        System.out.println("3. Fotografia empresarial para negocios");
-        System.out.println("4. Fotografia de productos");
+        System.out.println("1. 15 años (2000 MXN)");
+        System.out.println("2. Boda (5000 MXN)");
+        System.out.println("3. Fotografia empresarial para negocios (3000 MXN)");
+        System.out.println("4. Fotografia de productos (1500 MXN)");
         System.out.println("5. Volver al menu");
         System.out.println("Ingrese una de las opciones: ");
     }
@@ -291,7 +291,7 @@ public class fotoDesk {
 
                     // Servicio extra (Corzo)
                     do {
-                        System.out.println("Desea añadir el servicio extra de dron? (1. Si / 2. No)");
+                        System.out.println("Desea añadir el servicio extra de dron por 300 MXN? (1. Si / 2. No)");
                         opcion3 = validarOpcion(sc.nextLine().trim(), 2);
                     } while (opcion3 == -1);
 
