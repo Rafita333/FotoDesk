@@ -315,10 +315,7 @@ public class fotoDesk {
                     // Guarda el ticket completo en el archivo de paquetes
                     guardarServicio(Nombre + "|" + Telefono + "|" + paquete + "|" + fecha + "|" + Hora + "|" + Extra
                             + "|" + Total);
-                    // 
-                    //
                     paquete = "";
-                    // 
                     fecha = "";
                     Hora = "";
                     Extra = "";
